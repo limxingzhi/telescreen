@@ -18,9 +18,14 @@ Things that cost time once and will cost it again.
 - `LANG=C.UTF-8` is set in the image. Without it tmux turns multibyte handling
   off (`client_utf8=0`) and Nerd Font icons break inside tmux while still
   rendering outside it.
-- tmux-yank is OSC 52 only. There is no xclip/xsel in the image, so
-  `@override_copy_command` copies into the tmux buffer and relies on
-  `set-clipboard`. Terminals without OSC 52 support get nothing.
+- There is no xclip/xsel in the image; copies reach the host through OSC 52,
+  which the terminal must support.
+- tmux drops OSC 52 from a pane whose client is a popup (or another nested
+  tmux): the popup parser has no pane to attach the clipboard to. `copy-command`
+  and `@override_copy_command` therefore run `/etc/tmux/clipboard.sh`, which
+  loads the buffer and pushes it to every attached client with
+  `load-buffer -w`. The nvim provider calls the same script. The outer client
+  still has to be a real terminal that understands OSC 52.
 - tmux plugins are pre-installed at build time (TPM + tmux-yank) and linked on
   first start.
 - tmux drops escape sequences it does not recognize (OSC 9 among them). Anything

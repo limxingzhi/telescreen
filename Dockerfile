@@ -130,7 +130,8 @@ COPY tmux/tmux.conf /etc/tmux/tmux.conf
 COPY tmux/popup.sh /etc/tmux/popup.sh
 COPY tmux/renumber-sess.sh /etc/tmux/renumber-sess.sh
 COPY tmux/session-status.sh /etc/tmux/session-status.sh
-RUN chmod +x /etc/tmux/popup.sh /etc/tmux/renumber-sess.sh /etc/tmux/session-status.sh
+COPY tmux/clipboard.sh /etc/tmux/clipboard.sh
+RUN chmod +x /etc/tmux/popup.sh /etc/tmux/renumber-sess.sh /etc/tmux/session-status.sh /etc/tmux/clipboard.sh
 
 # Install TPM and tmux-yank at build time (pinned to specific releases)
 RUN git clone --single-branch --depth 1 --branch v1.2.1 https://github.com/tmux-plugins/tpm /opt/tmux-plugins/tpm \

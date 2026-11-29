@@ -31,10 +31,11 @@ Dockerfile
   ├─ zshrc                  → Custom .zshrc template (starship prompt + sources init.zsh)
   ├─ container-env.zsh      → /etc/zsh/container-env.zsh (docker env for SSH shells)
   ├─ starship.toml          → /etc/starship/starship.toml (prompt config, $STARSHIP_CONFIG)
-  ├─ nvim/plugin/clipboard.lua → OSC 52 clipboard provider (copied to ~/.config/nvim/plugin/)
+  ├─ nvim/plugin/clipboard.lua → Clipboard provider (refreshed to ~/.config/nvim/plugin/ every start)
   ├─ tmux/
   │    ├─ tmux.conf         → /etc/tmux/tmux.conf (mouse, vi copy, yank, popup, renumber)
   │    ├─ popup.sh          → Scratch popup (prefix+s; prefix+e right / q left, narrow)
+  │    ├─ clipboard.sh      → Send a selection to every attached client's clipboard
   │    ├─ session-status.sh → Status-right: * before hostname if scratch exists
   │    └─ renumber-sess.sh  → Renumber numeric sessions
   ├─ skills/                → Container skills (copied into image at /etc/agents/skills/)
@@ -55,6 +56,7 @@ still finds its configs with an empty or foreign home.
 | Shell env and aliases | `/etc/zsh/init.zsh` | sourced by `~/.zshrc` |
 | Docker env vars in SSH sessions | `/etc/zsh/container-env.zsh` | sourced from `/etc/zsh/zshenv` by every zsh |
 | tmux | `/etc/tmux/tmux.conf` | symlinked every start |
+| Neovim clipboard provider | `/etc/nvim/plugin/clipboard.lua` | copied to `~/.config/nvim/plugin/` every start |
 | lazygit | `/etc/lazygit/config.yml` | symlinked, replacing empty/stale files |
 | Crush | `/etc/crush/crush.json` | built-in system config path |
 | Crush global prefs | `/etc/crush/AGENTS.md` | `context_paths` in `crush.json` |
