@@ -6,6 +6,10 @@ Base is `node:26-bookworm` with: neovim, tmux (+ TPM and tmux-yank), lazygit,
 TypeScript, Bun, starship, Crush, and Tailscale for SSH. Neovim's config
 is fetched from a Gist at first start (fallback: `/etc/nvim/init.lua`).
 
+Two helper CLIs sit in `/usr/local/bin`: `ms` serves a folder of markdown over
+HTTP, and `nvims` picks a saved Neovim session from `~/.vim_sessions` (the files
+toychest.nvim manages) with fzf and opens it with `nvim -S`.
+
 Versions of the pinned tools (Neovim, lazygit, Crush, Tailscale,
 starship, Bun) live as `ARG`s in the `Dockerfile`; check for upstream releases
 with the `check-versions` skill.
@@ -51,7 +55,9 @@ Prefer JavaScript for scripts. New scripts under `scripts/`, `crush/`, and
 already runs via `tsx`, so existing `.ts` stays as is.
 
 Shell stays for shell config (`zshrc`, `entrypoint.sh`, `init.zsh`,
-`tmux/*.sh`) and line-level glue such as a `precmd` hook calling a script.
+`tmux/*.sh`), line-level glue such as a `precmd` hook calling a script, and
+small CLIs that mostly orchestrate other tools (`scripts/nvims` wraps fzf and
+nvim). Use JS when the script carries real logic or needs tests.
 
 Do not add Python: the runtime already ships Node 26 and the repo has no Python
 tooling.

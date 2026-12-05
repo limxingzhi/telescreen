@@ -32,6 +32,7 @@ A cute, opinionated dev environment in a container. One `docker run` and you get
 | **[Bun](https://bun.sh)** | Blazing-fast JavaScript runtime, package manager, bundler, and test runner. |
 | **LSP support** | Crush ships with language servers for TypeScript and Bash. |
 | **`ms`** | Serve any folder of markdown as a GitHub-styled site in your browser. Frontmatter, mermaid, and code highlighting included. |
+| **`nvims`** | Resume a saved Neovim session: fzf-pick one of your layouts and jump straight back in. |
 | **ripgrep, fd, fzf, jq** | The holy quaternity of "wait, that was fast." |
 | **git** | Obviously. |
 
@@ -125,6 +126,18 @@ On first start, the container fetches a config from a [GitHub Gist](https://gist
 ```sh
 docker run -it --rm -v ./my-init.lua:/root/.config/nvim/init.lua dev-env
 ```
+
+## Resuming Neovim sessions with `nvims`
+
+The nvim config uses [toychest.nvim](https://github.com/limxingzhi/toychest.nvim), which saves the current layout with `:Sesw <name>` into `~/.vim_sessions` and restores it with `:Sesr <name>`. `nvims` brings those sessions to the shell: it lists them in fzf and opens the pick with `nvim -S`.
+
+```sh
+nvims              # pick a session and open it
+nvims --list       # print the session names instead
+nvims --dir ./s    # use another session directory
+```
+
+Inside the picker, `enter` opens the highlighted session and `ctrl-d` deletes it after a `y/N` confirmation, then stays in the list. Sessions live in `~/.vim_sessions` (override with `$NVIM_SESSIONS_DIR` or `--dir`); with none saved yet, `nvims` points you at `:Sesw`.
 
 ## Markdown preview with `ms`
 

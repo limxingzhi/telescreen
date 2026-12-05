@@ -32,6 +32,9 @@ Dockerfile
   ├─ container-env.zsh      → /etc/zsh/container-env.zsh (docker env for SSH shells)
   ├─ starship.toml          → /etc/starship/starship.toml (prompt config, $STARSHIP_CONFIG)
   ├─ nvim/plugin/clipboard.lua → Clipboard provider (refreshed to ~/.config/nvim/plugin/ every start)
+  ├─ scripts/
+  │    ├─ ms               → /usr/local/bin/ms (markdown preview server)
+  │    └─ nvims            → /usr/local/bin/nvims (fzf picker for saved Neovim sessions in ~/.vim_sessions)
   ├─ tmux/
   │    ├─ tmux.conf         → /etc/tmux/tmux.conf (mouse, vi copy, yank, popup, renumber)
   │    ├─ popup.sh          → Scratch popup (prefix+s; prefix+e right / q left, narrow)

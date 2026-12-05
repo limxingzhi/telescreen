@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# nvims - pick a Neovim session with fzf and open it
+#
+# Neovim sessions live as files in ~/.vim_sessions (toychest.nvim writes
+# them); this lists those files, lets fzf pick one, and opens it with
+# `nvim -S`. ctrl-d deletes the highlighted session after a y/N prompt and
+# returns to the list.
+#
+# Usage: nvims [-d <dir>] [-l]
+#   -d, --dir <dir>  session directory (default: $NVIM_SESSIONS_DIR, then ~/.vim_sessions)
+#   -l, --list       print session names instead of running fzf
+#   -h, --help       show this help
+set -euo pipefail
+
+dir=${NVIM_SESSIONS_DIR:-$HOME/.vim_sessions}
+list=0
+
+usage() {
+  cat <<'EOF'
+nvims - pick a Neovim session with fzf and open it
+
+Usage: nvims [options]
+
+Options:
+  -d, --dir <dir>  session directory (default: $NVIM_SESSIONS_DIR, then ~/.vim_sessions)
+  -l, --list       print session names instead of running fzf
+  -h, --help       show this help
+
+Sessions are the Neovim session files in ~/.vim_sessions; toychest.nvim saves
+them with :Sesw <name>, and nvims opens them from the shell.
+EOF
+}
+
+fail() { printf 'nvims: %s\n' "$*" >&2; exit 1; }
+
+while (( $# )); do
+  case $1 in
+    -d|--dir) (( $# > 1 )) || fail "$1 needs a directory"; dir=$2; shift 2 ;;
+    -l|--list) list=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) fail "unknown argument: $1" ;;
+  esac
+done
+
+# files only, sorted, dotfiles skipped (toychest's glob ignores them too)
+list_sessions() {
+  find "$dir" -maxdepth 1 -type f ! -name '.*' -printf '%f\n' 2>/dev/null | sort
+}
+
+no_sessions() {
+  printf 'nvims: no sessions in %s\nsave one in nvim with :Sesw <name>\n' "$dir" >&2
+}
+
+names=$(list_sessions)
+[[ -n $names ]] || { no_sessions; exit 1; }
+
+if (( list )) || [[ ! -t 1 ]]; then
+  printf '%s\n' "$names"
+  exit 0
+fi
+
+if ! command -v fzf >/dev/null; then
+  printf 'nvims: fzf not found, listing sessions instead\n' >&2
+  printf '%s\n' "$names"
+  exit 0
+fi
+
+while :; do
+  # fzf prints the pressed key on the first line, the pick on the second
+  out=$(printf '%s\n' "$names" | fzf --expect=ctrl-d --header='enter: open   ctrl-d: delete') || exit 130
+  key=${out%%$'\n'*}
+  name=${out#*$'\n'}
+  [[ -n $name ]] || exit 130
+
+  if [[ $key == ctrl-d ]]; then
+    answer=
+    read -r -p "Delete $name? [y/N] " answer || exit 130
+    case ${answer,,} in
+      y|yes)
+        rm -f -- "$dir/$name"
+        names=$(list_sessions)
+        [[ -n $names ]] || { no_sessions; exit 0; }
+        ;;
+    esac
+    continue
+  fi
+
+  exec nvim -S "$dir/$name"
+done
