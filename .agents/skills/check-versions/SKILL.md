@@ -43,4 +43,10 @@ Tailscale is the exception. The Dockerfile installs it with `apt-get install tai
 
 2. If any tool is outdated, update the corresponding ARG line(s) in `/root/telescreen/Dockerfile` using `edit`.
 
-3. Run `docker build -t telescreen .` to verify the image builds with the new version.
+3. Verify the new version's release assets exist at the URLs the Dockerfile
+   builds (same filename pattern as the pinned version) instead of building the
+   image. Do not run `docker`, `podman`, or any other container tooling: the
+   agent environment does not have it, so a build attempt only fails with
+   "executable file not found". Report that the build was not run.
+
+4. Commit the bumped `ARG` lines once the asset check passes.

@@ -1,10 +1,10 @@
 FROM node:26-bookworm
 
-ARG NVIM_VERSION=v0.12.6
-ARG LAZYGIT_VERSION=v0.66.3
-ARG CRUSH_VERSION=v0.102.0
-ARG TAILSCALE_VERSION=v1.104.7
-ARG STARSHIP_VERSION=v1.27.0
+ARG NVIM_VERSION=v0.13.0
+ARG LAZYGIT_VERSION=v0.68.0
+ARG CRUSH_VERSION=v1.0.0
+ARG TAILSCALE_VERSION=v1.106.5
+ARG STARSHIP_VERSION=v1.28.0
 ARG BUN_VERSION=v1.4.5
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -130,7 +130,8 @@ COPY tmux/tmux.conf /etc/tmux/tmux.conf
 COPY tmux/popup.sh /etc/tmux/popup.sh
 COPY tmux/renumber-sess.sh /etc/tmux/renumber-sess.sh
 COPY tmux/session-status.sh /etc/tmux/session-status.sh
-RUN chmod +x /etc/tmux/popup.sh /etc/tmux/renumber-sess.sh /etc/tmux/session-status.sh
+COPY tmux/clipboard.sh /etc/tmux/clipboard.sh
+RUN chmod +x /etc/tmux/popup.sh /etc/tmux/renumber-sess.sh /etc/tmux/session-status.sh /etc/tmux/clipboard.sh
 
 # Install TPM and tmux-yank at build time (pinned to specific releases)
 RUN git clone --single-branch --depth 1 --branch v1.2.1 https://github.com/tmux-plugins/tpm /opt/tmux-plugins/tpm \
@@ -139,7 +140,8 @@ RUN git clone --single-branch --depth 1 --branch v1.2.1 https://github.com/tmux-
 # Entrypoint
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY scripts/ms /usr/local/bin/ms
-RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/ms
+COPY scripts/nvims /usr/local/bin/nvims
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/ms /usr/local/bin/nvims
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["zsh"]

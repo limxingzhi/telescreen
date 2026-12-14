@@ -17,7 +17,8 @@ The `skills/` directory vendors skills from upstream repos. Each vendored SKILL.
 | git-advanced-workflows | wshobson/agents |
 | unslop | cursor/plugins |
 
-(`check-versions` in `.agents/skills/` is repo-specific and has no upstream.)
+(`check-versions` in `.agents/skills/` is repo-specific and has no upstream;
+`calm-ui` is written locally from a blog post, so it has none either.)
 
 ## Procedure
 

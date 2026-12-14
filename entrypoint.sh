@@ -151,10 +151,10 @@ if [ ! -f "$NVIM_CONFIG" ]; then
     cp /etc/nvim/init.lua "$NVIM_CONFIG"
 fi
 
+# The clipboard provider is image integration, not user config: refresh it on
+# every start so homes created by older images pick up clipboard fixes.
 mkdir -p "$NVIM_CONFIG_DIR/plugin"
-if [ ! -f "$NVIM_CONFIG_DIR/plugin/clipboard.lua" ]; then
-    cp /etc/nvim/plugin/clipboard.lua "$NVIM_CONFIG_DIR/plugin/clipboard.lua"
-fi
+cp /etc/nvim/plugin/clipboard.lua "$NVIM_CONFIG_DIR/plugin/clipboard.lua"
 
 # Runtime init hook: source ~/start.sh when present (runs as bash once per container start)
 if [ -f "$HOME/start.sh" ]; then
