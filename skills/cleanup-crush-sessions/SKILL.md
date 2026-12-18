@@ -30,7 +30,7 @@ Sessions live per project in a SQLite DB at the crush data directory (from `crus
 
 2. Print per-session summaries to group by actual topic (title alone is misleading):
    ```
-   tsx ~/.config/agents/skills/cleanup-crush-sessions/session-summary.ts
+   tsx /etc/agents/skills/cleanup-crush-sessions/session-summary.ts
    ```
    Shows, for every top-level session: short id, date, message count, first/last user message, and last assistant reply. Requires Node ≥ 22 (`node:sqlite`). It resolves the same cwd-scoped DB as `crush session list`; it takes no DB path and refuses one, so it cannot summarize another project.
 
@@ -49,7 +49,7 @@ Sessions live per project in a SQLite DB at the crush data directory (from `crus
 
 6. Purge remaining sub-agent sessions in the cwd project (or any the user flags):
    ```
-   tsx ~/.config/agents/skills/cleanup-crush-sessions/session-summary.ts --children
+   tsx /etc/agents/skills/cleanup-crush-sessions/session-summary.ts --children
    ```
    lists their exact ids from the same cwd-scoped DB. Delete each with the full stored id — quote it, the `$$` is literal:
    ```

@@ -13,7 +13,6 @@ Dockerfile
   │    ├─ symlinks tmux.conf → /etc/tmux/tmux.conf
   │    ├─ symlinks lazygit config → /etc/lazygit/config.yml (replaces empty/stale file)
   │    ├─ copies plugins    → /opt/tmux-plugins/ → ~/.tmux/plugins/
-  │    ├─ copies skills     → /etc/agents/skills/
   │    ├─ fetches nvim config from Gist (fallback /etc/nvim/init.lua)
   │    ├─ starts tailscaled if TS_AUTHKEY set
   │    ├─ appends aliases (idempotent)
@@ -22,7 +21,7 @@ Dockerfile
   │
   ├─ crush/
   │    ├─ crush.json         → /etc/crush/crush.json (provider, $DEEPSEEK_API_KEY, LSPs,
-  │    │                       TurnStart/TurnEnd notification hooks)
+  │    │                       default-disabled skills, TurnStart/TurnEnd notification hooks)
   │    ├─ AGENTS.md          → /etc/crush/AGENTS.md (global prefs loaded via context_paths)
   │    └─ notify/            → /etc/crush/notify/ (turn-notify.js, drain.js)
   ├─ lazygit/
@@ -63,6 +62,7 @@ still finds its configs with an empty or foreign home.
 | lazygit | `/etc/lazygit/config.yml` | symlinked, replacing empty/stale files |
 | Crush | `/etc/crush/crush.json` | built-in system config path |
 | Crush global prefs | `/etc/crush/AGENTS.md` | `context_paths` in `crush.json` |
+| Agent skills | `/etc/agents/skills/` | `CRUSH_SKILLS_DIR` env var |
 | Provider API key | `DEEPSEEK_API_KEY` | `docker run -e` env var, expanded from `$DEEPSEEK_API_KEY` in `crush.json` |
 | tmux plugins | `/opt/tmux-plugins/` | copied to `~/.tmux/plugins/` |
 

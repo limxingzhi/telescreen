@@ -15,6 +15,18 @@
   "options": {
     "auto_lsp": true,
     "context_paths": ["/etc/crush/AGENTS.md"],
+    "disabled_skills": [
+      "calm-ui",
+      "cleanup-crush-sessions",
+      "diagnose",
+      "git-advanced-workflows",
+      "grill-me",
+      "handoff",
+      "prototype",
+      "tdd",
+      "teach",
+      "wayfinder"
+    ],
     "attribution": {
       "trailer_style": "none",
       "generated_with": false

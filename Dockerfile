@@ -114,6 +114,7 @@ VOLUME /var/lib/tailscale
 
 # Agent skills (outside /root so it survives bind mounts)
 COPY skills/ /etc/agents/skills/
+ENV CRUSH_SKILLS_DIR=/etc/agents/skills
 
 # Crush config + global instructions (outside /root so it survives bind mounts)
 COPY crush/ /etc/crush/
