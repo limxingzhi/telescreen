@@ -2,8 +2,8 @@ FROM node:26-bookworm
 
 ARG NVIM_VERSION=v0.13.0
 ARG LAZYGIT_VERSION=v0.68.0
-ARG CRUSH_VERSION=v1.0.0
-ARG TAILSCALE_VERSION=v1.106.5
+ARG CRUSH_VERSION=v1.1.0
+ARG TAILSCALE_VERSION=v1.106.6
 ARG STARSHIP_VERSION=v1.28.0
 ARG BUN_VERSION=v1.4.5
 
@@ -33,6 +33,7 @@ RUN apt-get update && apt-get install -y \
     build-essential \
     ca-certificates \
     tzdata \
+    cron \
     && rm -rf /var/lib/apt/lists/*
 
 # Install neovim from GitHub releases (newer than Debian bookworm)
@@ -114,6 +115,7 @@ VOLUME /var/lib/tailscale
 
 # Agent skills (outside /root so it survives bind mounts)
 COPY skills/ /etc/agents/skills/
+ENV CRUSH_SKILLS_DIR=/etc/agents/skills
 
 # Crush config + global instructions (outside /root so it survives bind mounts)
 COPY crush/ /etc/crush/

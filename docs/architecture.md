@@ -13,16 +13,16 @@ Dockerfile
   │    ├─ symlinks tmux.conf → /etc/tmux/tmux.conf
   │    ├─ symlinks lazygit config → /etc/lazygit/config.yml (replaces empty/stale file)
   │    ├─ copies plugins    → /opt/tmux-plugins/ → ~/.tmux/plugins/
-  │    ├─ copies skills     → /etc/agents/skills/
   │    ├─ fetches nvim config from Gist (fallback /etc/nvim/init.lua)
   │    ├─ starts tailscaled if TS_AUTHKEY set
+  │    ├─ installs ~/crontab and starts cron (when the file exists)
   │    ├─ appends aliases (idempotent)
   │    ├─ sources ~/start.sh if present (runtime init hook)
   │    └─ exec "$@" (zsh)
   │
   ├─ crush/
   │    ├─ crush.json         → /etc/crush/crush.json (provider, $DEEPSEEK_API_KEY, LSPs,
-  │    │                       TurnStart/TurnEnd notification hooks)
+  │    │                       default-disabled skills, TurnStart/TurnEnd notification hooks)
   │    ├─ AGENTS.md          → /etc/crush/AGENTS.md (global prefs loaded via context_paths)
   │    └─ notify/            → /etc/crush/notify/ (turn-notify.js, drain.js)
   ├─ lazygit/
@@ -63,6 +63,7 @@ still finds its configs with an empty or foreign home.
 | lazygit | `/etc/lazygit/config.yml` | symlinked, replacing empty/stale files |
 | Crush | `/etc/crush/crush.json` | built-in system config path |
 | Crush global prefs | `/etc/crush/AGENTS.md` | `context_paths` in `crush.json` |
+| Agent skills | `/etc/agents/skills/` | `CRUSH_SKILLS_DIR` env var |
 | Provider API key | `DEEPSEEK_API_KEY` | `docker run -e` env var, expanded from `$DEEPSEEK_API_KEY` in `crush.json` |
 | tmux plugins | `/opt/tmux-plugins/` | copied to `~/.tmux/plugins/` |
 
@@ -80,6 +81,10 @@ Two escape hatches need no rebuild:
 - `~/start.sh` is sourced as bash by the entrypoint on every start. Put
   environment setup here (`export CRUSH_NOTIFY_THRESHOLD=60`, extra aliases,
   tool installs).
+- `~/crontab` is installed as the root user's crontab on every start, and the
+  entrypoint starts `cron` when the file exists. Jobs run with a minimal
+  environment, so use absolute paths or set `PATH` in the crontab; redirect
+  output since there is no syslog or MTA.
 - `~/.zshrc` can be edited directly. The baked template is only copied when the
   file is missing, so edits persist across containers on a volume, and
   `entrypoint.sh` only appends to it when a known-older copy is detected.

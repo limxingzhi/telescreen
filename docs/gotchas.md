@@ -48,6 +48,19 @@ Things that cost time once and will cost it again.
   `~/.local/share/crush/crush.json`, so it keeps working when the env var is
   invisible; that saved key wins over `DEEPSEEK_API_KEY` on later starts.
 
+## Cron
+
+- `~/crontab` is installed and `cron` started only at container start (the
+  entrypoint reads the file once). Editing schedules needs a restart, or run
+  `crontab ~/crontab && cron` by hand.
+- Cron runs with a minimal `PATH` and none of the container's env vars. Use
+  absolute paths, or set `PATH` and other variables at the top of the crontab.
+- There is no syslog or MTA, so job output and mail are discarded unless each
+  entry redirects to a file (`>> /root/cron.log 2>&1`).
+- `crontab` fails on a syntax error, and the entrypoint then skips starting
+  `cron` (with a warning), so one malformed line stops every schedule until it
+  is fixed.
+
 ## Build
 
 - No `.dockerignore`: the full build context (including `screenshots/`) is sent

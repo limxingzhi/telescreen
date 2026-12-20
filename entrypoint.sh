@@ -82,15 +82,6 @@ if [ ! -s "$CRUSH_COPY" ]; then
     cp /etc/crush/crush.json "$CRUSH_COPY"
 fi
 
-# Move skills to .config/agents/skills. Image skills are replaced so a rebuild
-# that changes one is not shadowed; skills that exist only in the home are kept.
-mkdir -p /root/.config/agents/skills
-for item in /etc/agents/skills/*; do
-    name=$(basename "$item")
-    rm -rf "/root/.config/agents/skills/$name"
-    cp -r "$item" /root/.config/agents/skills
-done
-
 # Start Tailscale if auth key is provided
 if [ -n "${TS_AUTHKEY:-}" ]; then
     echo "Starting Tailscale..."
@@ -155,6 +146,15 @@ fi
 # every start so homes created by older images pick up clipboard fixes.
 mkdir -p "$NVIM_CONFIG_DIR/plugin"
 cp /etc/nvim/plugin/clipboard.lua "$NVIM_CONFIG_DIR/plugin/clipboard.lua"
+
+# Cron: install ~/crontab and start the daemon when the user defines schedules
+if [ -f "$HOME/crontab" ]; then
+    if crontab "$HOME/crontab"; then
+        cron
+    else
+        echo "warn: ~/crontab failed to install; cron not started" >&2
+    fi
+fi
 
 # Runtime init hook: source ~/start.sh when present (runs as bash once per container start)
 if [ -f "$HOME/start.sh" ]; then

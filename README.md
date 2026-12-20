@@ -166,6 +166,23 @@ Configs live in `/etc/` inside the image so they survive mounts on `/root`. For 
 docker run -it --rm -v ./start.sh:/root/start.sh -v dev-env-home:/root dev-env
 ```
 
+### Cron schedules
+
+Drop a standard crontab at `~/crontab` and it runs on every container start. The
+entrypoint installs it as the root user's crontab and starts `cron` when the
+file exists, so schedules survive restarts on your home volume.
+
+```sh
+# in ~/crontab
+0 * * * * /usr/local/bin/ms /root/docs >/dev/null 2>&1
+*/5 * * * * echo "ping" >> /root/cron.log 2>&1
+```
+
+Cron runs with a minimal `PATH`, so use absolute paths or set `PATH=` at the top
+of your crontab. There is no syslog or MTA in the image, so redirect output or
+it is discarded. The container's `TZ` applies to cron, matching the rest of the
+shell.
+
 ## tmux
 
 ### Keybindings

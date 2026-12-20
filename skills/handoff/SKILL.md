@@ -10,7 +10,9 @@ Write a handoff document summarising the current conversation so a fresh agent c
 
 Name the file `YYYY-MM-DD-<slug>.md` with today's date and a dash-case slug for the work, e.g. `1997-11-21-continue-api-refactor.md`. Write it to `./.handoff/YYYY-MM-DD-<slug>.md`. When reading a handoff and no file is specified, use the most recent relevant handoff in `./.handoff/` - relevance beats recency, so skip unrelated work even if it is newer.
 
-Include a "suggested skills" section in the document, which suggests skills that the agent should invoke.
+Start the document with the date and time you wrote it, and tell the next agent that every claim was true then but may have moved on: check any state (branches, PRs, issues) before acting on it.
+
+Include a "suggested skills" section in the document, naming which skills the next agent should call the Skill tool for.
 
 ## Keep handoffs current (check in and clean up constantly)
 
