@@ -10,15 +10,15 @@ Run when the user asks to clean up crush sessions (group them, keep the relevant
 
 Sessions live per project in a SQLite DB at the crush data directory (from `crush_info` → `data_directory`, e.g. `<project>/.crush/crush.db`). All inspection below is read-only.
 
-**Scope: the current working directory's project only.** Every command here (`crush session list/delete/rename` and `session-summary.ts`) must resolve to the project that contains the cwd — the same scope the agent is running in. The script finds the DB by walking up from cwd to the nearest `.crush/crush.db`; it rejects explicit DB paths and never touches another project's history. Confirm `crush_info` → `data_directory` lives inside the cwd before starting; if it points elsewhere, stop and ask the user.
+**Scope: the current working directory's project only.** Every command here (`crush session list/delete/rename/vacuum` and `session-summary.ts`) must resolve to the project that contains the cwd — the same scope the agent is running in. The script finds the DB by walking up from cwd to the nearest `.crush/crush.db`; it rejects explicit DB paths and never touches another project's history. Confirm `crush_info` → `data_directory` lives inside the cwd before starting; if it points elsewhere, stop and ask the user.
 
 ## Concepts
 
 - **Top-level sessions**: rows with an empty `parent_session_id`. These are what `crush session list` shows — the resume menu. Titles are auto-generated from the first prompt and unreliable; group by message content, not title.
-- **Sub-agent sessions**: rows with a non-empty `parent_session_id`. Their stored id is composite (`<uuid>$$call_<...>`, e.g. `0533b7a3-8886-4b3e-9c41-ee8eb2a8c8df$$call_d62726bfa0f34241bb82ee50`). They never appear in `crush session list`, cannot be deleted by hash prefix, and are usually orphans of deleted sessions.
+- **Sub-agent sessions**: rows with a non-empty `parent_session_id`. Their stored id is composite (`<uuid>$$call_<NN>_<suffix>`, e.g. `0c73eabe-e312-4e88-b42e-834fa640f596$$call_00_8xOpJ1d8PRpIFSaD8J9E0868`). They never appear in `crush session list` and cannot be deleted by hash prefix (the hash resolver only scans top-level sessions) — delete one by its exact stored id. Deleting a top-level session now deletes its sub-agents too (cascade), so only *orphans* whose parent was removed by an older crush survive and need a manual delete (step 6).
 - **Active session**: the top row of `crush session list` (most recently updated, its first user message is the current request). Never delete it.
 - **Menu order**: `crush session list` sorts by `updated_at` DESC (newest first). Renaming bumps a session's `updated_at` to now, so retitling reorders the menu — restore the original order by retitling oldest-first (step 7).
-- Deleting a session cascades to its messages/files/read_files. Deletion is irreversible — always confirm the keep/delete plan with the user first.
+- Deleting a session cascades to its messages, files, read_files, and sub-agent child sessions. Deletion is irreversible — always confirm the keep/delete plan with the user first.
 
 ## Procedure
 
@@ -26,13 +26,13 @@ Sessions live per project in a SQLite DB at the crush data directory (from `crus
    ```
    crush session list
    ```
-   It reads the cwd project's DB, not a global one. Cross-check that it matches `crush_info` → `data_directory` for the cwd.
+   It reads the cwd project's DB, not a global one. Cross-check that it matches `crush_info` → `data_directory` for the cwd. Each row's leading id is a 7-hex-char hash prefix; `crush session list --json` adds the full `id` hash, `uuid`, and RFC3339 timestamps if you need them. `crush session last` prints the active (most recently updated) session.
 
 2. Print per-session summaries to group by actual topic (title alone is misleading):
    ```
    tsx /etc/agents/skills/cleanup-crush-sessions/session-summary.ts
    ```
-   Shows, for every top-level session: short id, date, message count, first/last user message, and last assistant reply. Requires Node ≥ 22 (`node:sqlite`). It resolves the same cwd-scoped DB as `crush session list`; it takes no DB path and refuses one, so it cannot summarize another project.
+   Shows, for every top-level session: the same short hash id `crush session list` prints, date, message count, first/last user message, and last assistant reply. Requires Node ≥ 22 (`node:sqlite`). It resolves the same cwd-scoped DB as `crush session list`, and shells out to `crush session list --json` for the hash ids so they always match the installed crush; it takes no DB path and refuses one, so it cannot summarize another project.
 
 3. Group sessions by theme — typical groups seen in this repo: repeated check-versions maintenance runs, one-off "do a commit" chores, distinct feature/config work (skill adds, config tweaks), throwaway command runs. Completed duplicates are discardable; keep the active session plus recent or still-relevant representatives (e.g. the newest config/skill work, the latest recurring maintenance run). For each keeper, draft a concise human title describing the work (e.g. `maintenance: check-versions 2026-09-01`, `feature: add cleanup-crush-sessions skill`) — the auto-generated `New Session`/`Untitled Session` names are useless in the resume menu. Note each keeper's current position in the menu; step 7 restores that order.
 
@@ -41,20 +41,21 @@ Sessions live per project in a SQLite DB at the crush data directory (from `crus
    - `conservative`: newest session of every group
    - `aggressive`: only the active session
 
-5. Delete top-level sessions by hash prefix:
+5. Delete top-level sessions by their short hash id:
    ```
    crush session delete <short-id>
    ```
-   One call per session. Skip the active session. Resolve ids only from the `<short-id>` values listed for the cwd project; never pass `--data-dir` or run this from another project's directory.
+   `<short-id>` is the 7-hex-char hash prefix shown by `crush session list` and by `session-summary.ts` (not a UUID prefix). One call per session. Skip the active session. Resolve ids only from the values listed for the cwd project; never pass `--data-dir` or run this from another project's directory.
 
-6. Purge remaining sub-agent sessions in the cwd project (or any the user flags):
+6. Purge leftover sub-agent sessions. Deleting a parent already removes its sub-agents, so this step only covers *orphans* (parents deleted by an older crush). Run:
    ```
    tsx /etc/agents/skills/cleanup-crush-sessions/session-summary.ts --children
    ```
-   lists their exact ids from the same cwd-scoped DB. Delete each with the full stored id — quote it, the `$$` is literal:
+   It lists every sub-agent's exact stored id from the same cwd-scoped DB and marks orphans `(orphan)`. Delete the orphans with their full stored id — quote it, the `$$` is literal:
    ```
-   crush session delete '<uuid>$$call_<...>'
+   crush session delete '<uuid>$$call_<NN>_<suffix>'
    ```
+   Sub-agents whose parent is still present are handled automatically by the parent's delete in step 5, so leave them.
 
 7. Rename the kept sessions so the resume menu actually describes them:
    ```
@@ -73,3 +74,9 @@ Sessions live per project in a SQLite DB at the crush data directory (from `crus
    ```
 
 8. Verify: `crush session list` shows only the intended sessions, in their original order, with their new titles. Optionally confirm the DB row counts — `sessions`, `messages`, `files`, `read_files` tables in the data-dir `crush.db`.
+
+9. Reclaim the disk space the deletions freed:
+   ```
+   crush session vacuum
+   ```
+   This rewrites the DB once so future deletes free space, and needs free disk space for a copy and no other Crush using the project. It is optional but worth running after a large cleanup.
