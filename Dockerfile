@@ -33,6 +33,7 @@ RUN apt-get update && apt-get install -y \
     build-essential \
     ca-certificates \
     tzdata \
+    cron \
     && rm -rf /var/lib/apt/lists/*
 
 # Install neovim from GitHub releases (newer than Debian bookworm)

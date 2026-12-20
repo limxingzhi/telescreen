@@ -147,6 +147,15 @@ fi
 mkdir -p "$NVIM_CONFIG_DIR/plugin"
 cp /etc/nvim/plugin/clipboard.lua "$NVIM_CONFIG_DIR/plugin/clipboard.lua"
 
+# Cron: install ~/crontab and start the daemon when the user defines schedules
+if [ -f "$HOME/crontab" ]; then
+    if crontab "$HOME/crontab"; then
+        cron
+    else
+        echo "warn: ~/crontab failed to install; cron not started" >&2
+    fi
+fi
+
 # Runtime init hook: source ~/start.sh when present (runs as bash once per container start)
 if [ -f "$HOME/start.sh" ]; then
     echo "Running $HOME/start.sh"
