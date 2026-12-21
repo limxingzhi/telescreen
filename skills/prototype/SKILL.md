@@ -4,8 +4,6 @@ description: Build a throwaway prototype to flesh out a design before committing
 user-invocable: true
 ---
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype)
-
 # Prototype
 
 A prototype is **throwaway code that answers a question**. The question decides the shape.
