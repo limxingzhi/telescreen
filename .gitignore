@@ -1,1 +1,5 @@
 @eaDir/
+
+# vercel-labs/skills agent symlinks (not committed)
+.claude/
+agent/

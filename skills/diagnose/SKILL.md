@@ -4,8 +4,6 @@ description: Disciplined diagnosis loop for hard bugs and performance regression
 user-invocable: true
 ---
 
-Source: [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs)
-
 # Diagnose
 
 A discipline for hard bugs. Skip phases only when explicitly justified.

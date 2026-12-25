@@ -41,8 +41,9 @@ Dockerfile
   │    ├─ clipboard.sh      → Send a selection to every attached client's clipboard
   │    ├─ session-status.sh → Status-right: * before hostname if scratch exists
   │    └─ renumber-sess.sh  → Renumber numeric sessions
-  ├─ skills/                → Container skills (copied into image at /etc/agents/skills/)
+  ├─ skills/                → Container skills, assets baked into the image at /etc/agents/skills/
   ├─ .agents/skills/        → Repo skills (auto-discovered by Crush and other tools)
+  ├─ skills-lock.json       → vercel-labs/skills manifest (skill sources + hashes)
   ├─ docs/                  → Design notes (not copied into the image)
   └─ .github/workflows/publish.yml → Multi-arch GHCR publish
 ```

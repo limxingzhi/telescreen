@@ -3,8 +3,6 @@ name: unslop
 description: Cut AI tells from any writing. Must always apply.
 ---
 
-Source: [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack/skills/unslop)
-
 # Unslop
 
 Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.

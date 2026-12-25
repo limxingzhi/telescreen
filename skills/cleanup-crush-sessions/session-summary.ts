@@ -6,8 +6,15 @@
 // by walking up from cwd to the nearest .crush/crush.db, matching the scope of
 // `crush session list`. Other projects' DBs are deliberately not reachable.
 // Default flag: --top.
+//
+// Session ids are reported as the same short hash ids `crush session list`
+// shows (the first 7 hex chars of the XXH3 hash of the UUID), so they can be
+// passed straight to `crush session delete` / `crush session rename`. The hash
+// is resolved by shelling out to `crush session list --json` instead of
+// reimplementing it, so it always matches the installed crush.
 
 import { DatabaseSync } from 'node:sqlite'
+import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
@@ -31,10 +38,32 @@ function findDb(): string {
   }
 }
 
+// uuid -> full XXH3 hash id, exactly as `crush session list --json` reports it.
+function hashIds(): Map<string, string> {
+  try {
+    const raw = execFileSync('crush', ['session', 'list', '--json'], {
+      encoding: 'utf8',
+      cwd: process.cwd(),
+    })
+    const rows = JSON.parse(raw) as { id: string; uuid: string }[]
+    return new Map(rows.map(r => [r.uuid, r.id]))
+  } catch {
+    console.error('Could not run `crush session list --json`; falling back to full UUIDs.')
+    return new Map()
+  }
+}
+
 const dbPath = findDb()
 const flag = process.argv.find(a => a.startsWith('--')) ?? '--top'
 
 const db = new DatabaseSync(dbPath, { readOnly: true })
+const byUuid = hashIds()
+
+function short(uuid: string): string {
+  // 7 chars, matching what `crush session list` prints; a full UUID is a
+  // valid (if uglier) delete/rename target if the hash lookup failed.
+  return byUuid.get(uuid)?.slice(0, 7) ?? uuid
+}
 
 function fmtTs(ts: number): string {
   if (ts < 1e11) ts *= 1000 // seconds -> ms
@@ -93,11 +122,10 @@ const showChildren = flag === '--children' || flag === '--all'
 if (showTop) {
   console.log(`TOP-LEVEL SESSIONS (${topRows.length}) — shown in 'crush session list'`)
   for (const r of topRows) {
-    const short = r.id.split('$')[0].slice(0, 8)
     const users = userTexts(r.id)
     const last = lastAssistantText(r.id)
     console.log('='.repeat(100))
-    console.log(`${short} | ${fmtTs(r.updated_at)} | msgs=${r.message_count} | ${r.title.slice(0, 60)}`)
+    console.log(`${short(r.id)} | ${fmtTs(r.updated_at)} | msgs=${r.message_count} | ${r.title.slice(0, 60)}`)
     console.log(`  first user : ${(users[0] ?? '').replace(/\s+/g, ' ').slice(0, 140)}`)
     if (users.length > 1) console.log(`  last  user : ${users[users.length - 1].replace(/\s+/g, ' ').slice(0, 140)}`)
     console.log(`  last  asst : ${last.replace(/\s+/g, ' ').slice(0, 160)}`)
@@ -107,9 +135,12 @@ if (showTop) {
 if (showChildren) {
   console.log(`\nSUB-AGENT SESSIONS (${childRows.length}) — hidden from 'crush session list'`)
   for (const r of childRows) {
-    console.log(`${r.id} | parent=${r.parent.split('$')[0].slice(0, 8)} | msgs=${r.message_count} | ${r.title.slice(0, 60)}`)
+    const parent = byUuid.has(r.parent) ? short(r.parent) : `(orphan) ${r.parent}`
+    console.log(`${r.id} | parent=${parent} | msgs=${r.message_count} | ${r.title.slice(0, 60)}`)
   }
   if (childRows.length) {
-    console.log('\nDelete by exact stored id (contains $$, quote it): crush session delete \'<id>\'')
+    console.log('\nDeleting a parent session already deletes its sub-agents. Only orphaned')
+    console.log('sub-agents (parent no longer present) need a manual delete by exact stored id:')
+    console.log("  crush session delete '<id>'")
   }
 }
