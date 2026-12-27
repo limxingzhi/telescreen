@@ -14,6 +14,7 @@ interface Upstream {
 
 // Where each vendored skill comes from. Kept in sync with SKILL.md.
 const UPSTREAMS: Record<string, Upstream> = {
+  bun: { repo: "terminalskills/skills" },
   wayfinder: { repo: "mattpocock/skills" },
   tdd: { repo: "mattpocock/skills" },
   prototype: { repo: "mattpocock/skills" },

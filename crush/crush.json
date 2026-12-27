@@ -16,6 +16,7 @@
     "auto_lsp": true,
     "context_paths": ["/etc/crush/AGENTS.md"],
     "disabled_skills": [
+      "bun",
       "calm-ui",
       "cleanup-crush-sessions",
       "diagnose",

@@ -1,5 +1,12 @@
 {
   "skills": {
+    "bun": {
+      "commit": "7e76370418c652bea0e656b351cdc1644b446fee",
+      "computedHash": "a5dc1f31ec927c0357d6177f120d7c9184915cb12c4984a2bd71d5ce2945c725",
+      "skillPath": "skills/bun/SKILL.md",
+      "source": "terminalskills/skills",
+      "sourceType": "github"
+    },
     "diagnose": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "8b81c23da46258e03cfa3ce1be3ed2b786855043016033a5e1a65c1dd3c5c336",

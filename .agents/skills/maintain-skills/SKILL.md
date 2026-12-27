@@ -15,6 +15,7 @@ The `sync-skills.ts` script drives vercel-labs/skills (`npx skills`): it install
 
 | Local skill | Upstream repo | Upstream skill name |
 |---|---|---|
+| bun | terminalskills/skills | (same) |
 | wayfinder, tdd, prototype, teach, handoff, grill-me | mattpocock/skills | (same) |
 | diagnose | mattpocock/skills | diagnosing-bugs |
 | git-advanced-workflows | wshobson/agents | git-advanced-workflows |
@@ -52,6 +53,7 @@ The script re-applies these to the freshly synced skill before moving it:
 Patches that still need manual review (content, not flags):
 
 - **Descriptions**: keep the repo's trigger-rich descriptions; upstream rewrites often shorten them.
+- **bun**: strip the upstream `license`/`compatibility`/`metadata` frontmatter keys down to `name` + `description`; the repo vendors plain frontmatter.
 - **handoff**: keep the local save path `./.handoff/` in the working directory and the "Keep handoffs current" section.
 - **Date prefixes**: keep `YYYY-MM-DD-<slug>.md` for standalone markdown artifacts.
 
