@@ -71,8 +71,8 @@
   },
   "lsp": {
     "typescript": {
-      "command": "typescript-language-server",
-      "args": ["--stdio"],
+      "command": "tsc",
+      "args": ["--lsp", "--stdio"],
       "root_markers": ["tsconfig.json", "package.json"]
     },
     "bash": {
