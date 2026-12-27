@@ -45,3 +45,5 @@ No linter. Verify changes with `docker build`.
 - Prefer JavaScript for new scripts; see
   [docs/toolchain.md](docs/toolchain.md#language-rules) for the exact split
   between JS, shell, and the ban on Python.
+- Fetch URLs with the `fetch` tool (`agentic_fetch` for analysis), never
+  `curl` in the shell.
