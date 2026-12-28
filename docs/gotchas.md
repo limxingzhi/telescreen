@@ -87,10 +87,10 @@ Things that cost time once and will cost it again.
   changes therefore do not reach an existing home on their own: the entrypoint
   re-syncs the `lsp` entries with `crush/sync-crush-lsp.js` on every start,
   replacing any LSP whose `command` differs from the baked config.
-- `typescript-language-server` is dead weight with TypeScript 7: the native
-  compiler no longer ships the JS `tsserver` that server needs, so it fails
-  with "Could not find a valid TypeScript installation". The image uses the
-  native LSP (`tsc --lsp --stdio`) instead.
+- TypeScript 7 no longer ships the JS compiler API (`tsserver`), so
+  `typescript-language-server` and `ts-node` fail against it. Neither is
+  installed: the image uses the native LSP (`tsc --lsp --stdio`) and scripts run
+  with `node` or `tsx`.
 
 ## Crush session titles
 
