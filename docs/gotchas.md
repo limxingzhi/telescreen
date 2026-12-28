@@ -81,6 +81,16 @@ Things that cost time once and will cost it again.
   Do not point `CRUSH_GLOBAL_CONFIG` at that file: Crush treats the variable as
   a directory, appends `crush.json`, then fails trying to open
   `/etc/crush/crush.json/crush.json`.
+- The entrypoint seeds `~/.local/share/crush/crush.json` from the baked config
+  only when that file is missing, and Crush writes runtime state (provider keys,
+  recent models) back into it, so it wins over `/etc/crush/crush.json`. LSP
+  changes therefore do not reach an existing home on their own: the entrypoint
+  re-syncs the `lsp` entries with `crush/sync-crush-lsp.js` on every start,
+  replacing any LSP whose `command` differs from the baked config.
+- `typescript-language-server` is dead weight with TypeScript 7: the native
+  compiler no longer ships the JS `tsserver` that server needs, so it fails
+  with "Could not find a valid TypeScript installation". The image uses the
+  native LSP (`tsc --lsp --stdio`) instead.
 
 ## Crush session titles
 

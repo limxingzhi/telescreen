@@ -80,6 +80,11 @@ CRUSH_COPY="$HOME/.local/share/crush/crush.json"
 mkdir -p "$(dirname "$CRUSH_COPY")"
 if [ ! -s "$CRUSH_COPY" ]; then
     cp /etc/crush/crush.json "$CRUSH_COPY"
+else
+    # Homes created before an LSP change keep the stale entry (the data-dir copy
+    # wins over the baked config). Re-sync the LSPs so a pulled image takes
+    # effect without dropping the runtime state Crush writes back into the file.
+    node /etc/crush/sync-crush-lsp.js /etc/crush/crush.json "$CRUSH_COPY"
 fi
 
 # Start Tailscale if auth key is provided
