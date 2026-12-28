@@ -1,22 +1,24 @@
 #!/usr/bin/env node
-// Re-sync the LSP entries in Crush's data-dir config from the baked image
-// config. Crush only seeds ~/.local/share/crush/crush.json when the file is
-// missing, so a persistent home created before an LSP change keeps the stale
-// entry — and that copy wins over the baked /etc/crush/crush.json. Running this
-// at entrypoint makes a pulled image actually take effect without clobbering the
-// runtime state Crush writes back into the same file (providers, recent models).
+// Strip the baked image LSP definitions from Crush's data-dir config.
+// Crush loads both /etc/crush/crush.json and ~/.local/share/crush/crush.json
+// and merges them, and JSON arrays concatenate: an LSP defined in both files
+// gets its args twice (e.g. `--lsp --stdio --lsp --stdio`), which tsc rejects.
+// The baked config is the single source for its LSPs, so remove only those
+// names from the data-dir copy and leave user-added LSPs and runtime state
+// (providers, recent models) alone. Running this at entrypoint also removes
+// stale copies from homes created before an LSP change.
 const fs = require("node:fs");
 
-// Update any LSP whose command differs from the baked image; leave everything
-// else (including user-added LSPs and their args) untouched.
 function syncLsp(baked, copy) {
   let changed = false;
-  for (const [name, bakedEntry] of Object.entries(baked.lsp ?? {})) {
-    const copyEntry = copy.lsp?.[name];
-    if (!copyEntry || copyEntry.command !== bakedEntry.command) {
-      copy.lsp = { ...copy.lsp, [name]: bakedEntry };
+  for (const name of Object.keys(baked.lsp ?? {})) {
+    if (copy.lsp && Object.hasOwn(copy.lsp, name)) {
+      delete copy.lsp[name];
       changed = true;
     }
+  }
+  if (changed && copy.lsp && Object.keys(copy.lsp).length === 0) {
+    delete copy.lsp;
   }
   return changed;
 }

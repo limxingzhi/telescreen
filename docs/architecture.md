@@ -16,7 +16,7 @@ Dockerfile
   │    ├─ fetches nvim config from Gist (fallback /etc/nvim/init.lua)
   │    ├─ starts tailscaled if TS_AUTHKEY set
   │    ├─ installs ~/crontab and starts cron (when the file exists)
-  │    ├─ seeds ~/.local/share/crush/crush.json (re-syncs LSPs on later starts)
+  │    ├─ seeds ~/.local/share/crush/crush.json and strips baked LSP entries
   │    ├─ appends aliases (idempotent)
   │    ├─ sources ~/start.sh if present (runtime init hook)
   │    └─ exec "$@" (zsh)
@@ -24,7 +24,7 @@ Dockerfile
   ├─ crush/
   │    ├─ crush.json         → /etc/crush/crush.json (provider, $DEEPSEEK_API_KEY, LSPs,
   │    │                       default-disabled skills, TurnStart/TurnEnd notification hooks)
-  │    ├─ sync-crush-lsp.js  → /etc/crush/sync-crush-lsp.js (re-syncs LSP entries in
+  │    ├─ sync-crush-lsp.js  → /etc/crush/sync-crush-lsp.js (strips baked LSPs from
   │    │                       the data-dir copy on every start)
   │    ├─ AGENTS.md          → /etc/crush/AGENTS.md (global prefs loaded via context_paths)
   │    └─ notify/            → /etc/crush/notify/ (turn-notify.js, drain.js)

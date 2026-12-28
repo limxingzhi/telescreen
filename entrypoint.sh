@@ -72,20 +72,17 @@ if [ ! -d /root/.tmux/plugins/tpm ]; then
     cp -r /opt/tmux-plugins/tmux-yank /root/.tmux/plugins/tmux-yank 2>/dev/null || true
 fi
 
-# Ensure Crush config exists in default data path (prevents first-run override)
-# Crush keeps its own copy under the data dir, which wins over the baked config.
-# Only seed it when missing: Crush writes runtime settings (provider keys,
-# recent models) back into this file, so replacing it would drop those.
+# Ensure Crush config exists in default data path. Crush loads this file
+# together with /etc/crush/crush.json and merges them, and arrays concatenate,
+# so the baked LSP definitions must not be repeated here. Only seed when
+# missing: Crush writes runtime settings (provider keys, recent models) back
+# into this file, so replacing it would drop those.
 CRUSH_COPY="$HOME/.local/share/crush/crush.json"
 mkdir -p "$(dirname "$CRUSH_COPY")"
 if [ ! -s "$CRUSH_COPY" ]; then
     cp /etc/crush/crush.json "$CRUSH_COPY"
-else
-    # Homes created before an LSP change keep the stale entry (the data-dir copy
-    # wins over the baked config). Re-sync the LSPs so a pulled image takes
-    # effect without dropping the runtime state Crush writes back into the file.
-    node /etc/crush/sync-crush-lsp.js /etc/crush/crush.json "$CRUSH_COPY"
 fi
+node /etc/crush/sync-crush-lsp.js /etc/crush/crush.json "$CRUSH_COPY"
 
 # Start Tailscale if auth key is provided
 if [ -n "${TS_AUTHKEY:-}" ]; then

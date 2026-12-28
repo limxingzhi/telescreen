@@ -25,30 +25,36 @@ function workspace(t) {
   return root;
 }
 
-test("replaces a stale typescript command with the baked entry", () => {
-  const copy = {
-    lsp: { typescript: { command: "typescript-language-server", args: ["--stdio"] } },
-  };
-  assert.strictEqual(syncLsp(BAKED, copy), true);
-  assert.deepStrictEqual(copy.lsp.typescript, BAKED.lsp.typescript);
-});
-
-test("leaves a matching command's args untouched", () => {
+test("removes baked LSPs from the data-dir copy", () => {
   const copy = {
     lsp: {
-      typescript: { command: "tsc", args: ["--custom"] },
+      typescript: {
+        command: "tsc",
+        args: ["--lsp", "--stdio"],
+        root_markers: ["tsconfig.json", "package.json"],
+      },
       bash: { command: "bash-language-server", args: ["start"] },
     },
   };
-  assert.strictEqual(syncLsp(BAKED, copy), false);
-  assert.strictEqual(copy.lsp.typescript.args[0], "--custom");
+  assert.strictEqual(syncLsp(BAKED, copy), true);
+  assert.strictEqual(copy.lsp, undefined);
 });
 
-test("adds a missing baked lsp without dropping user-added ones", () => {
-  const copy = { lsp: { go: { command: "gopls" } } };
+test("removes a stale baked LSP and keeps user-added ones", () => {
+  const copy = {
+    lsp: {
+      typescript: { command: "typescript-language-server", args: ["--stdio"] },
+      go: { command: "gopls" },
+    },
+  };
   assert.strictEqual(syncLsp(BAKED, copy), true);
-  assert.deepStrictEqual(copy.lsp.go, { command: "gopls" });
-  assert.deepStrictEqual(copy.lsp.typescript, BAKED.lsp.typescript);
+  assert.deepStrictEqual(copy.lsp, { go: { command: "gopls" } });
+});
+
+test("leaves a copy with no baked LSPs untouched", () => {
+  const copy = { lsp: { go: { command: "gopls" } } };
+  assert.strictEqual(syncLsp(BAKED, copy), false);
+  assert.deepStrictEqual(copy.lsp, { go: { command: "gopls" } });
 });
 
 test("syncFile writes back only when changed and preserves other keys", (t) => {
@@ -59,14 +65,14 @@ test("syncFile writes back only when changed and preserves other keys", (t) => {
   fs.writeFileSync(
     copyPath,
     JSON.stringify({
-      lsp: { typescript: { command: "typescript-language-server" } },
+      lsp: { typescript: { command: "tsc", args: ["--lsp", "--stdio"] } },
       providers: { deepseek: { api_key: "$KEY" } },
     })
   );
 
   assert.strictEqual(syncFile(bakedPath, copyPath), true);
   const after = JSON.parse(fs.readFileSync(copyPath, "utf8"));
-  assert.strictEqual(after.lsp.typescript.command, "tsc");
+  assert.strictEqual(after.lsp, undefined);
   assert.deepStrictEqual(after.providers, { deepseek: { api_key: "$KEY" } });
 
   // Idempotent: a second run makes no change.

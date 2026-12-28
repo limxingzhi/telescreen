@@ -81,12 +81,15 @@ Things that cost time once and will cost it again.
   Do not point `CRUSH_GLOBAL_CONFIG` at that file: Crush treats the variable as
   a directory, appends `crush.json`, then fails trying to open
   `/etc/crush/crush.json/crush.json`.
-- The entrypoint seeds `~/.local/share/crush/crush.json` from the baked config
-  only when that file is missing, and Crush writes runtime state (provider keys,
-  recent models) back into it, so it wins over `/etc/crush/crush.json`. LSP
-  changes therefore do not reach an existing home on their own: the entrypoint
-  re-syncs the `lsp` entries with `crush/sync-crush-lsp.js` on every start,
-  replacing any LSP whose `command` differs from the baked config.
+- Crush loads `/etc/crush/crush.json` and `~/.local/share/crush/crush.json`
+  together and merges them, and JSON arrays concatenate. Defining a baked LSP
+  in both files duplicates its `args`, for example `--lsp --stdio --lsp
+  --stdio`, which makes `tsc` exit with `flag provided but not defined: -lsp`.
+  The entrypoint seeds the data-dir copy from the baked config when it is
+  missing, then runs `crush/sync-crush-lsp.js` on every start to delete every
+  LSP name the baked config defines. Baked LSPs live only in
+  `/etc/crush/crush.json`; user-added LSPs stay in the data-dir copy, and the
+  runtime state Crush writes there (provider keys, recent models) is preserved.
 - TypeScript 7 no longer ships the JS compiler API (`tsserver`), so
   `typescript-language-server` and `ts-node` fail against it. Neither is
   installed: the image uses the native LSP (`tsc --lsp --stdio`) and scripts run
