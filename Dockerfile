@@ -73,7 +73,7 @@ RUN ARCH=$(uname -m) && \
     rm /tmp/crush.deb
 
 # TypeScript tooling
-RUN npm install -g --ignore-scripts npm typescript typescript-language-server ts-node tsx http-server eslint bash-language-server markserv
+RUN npm install -g --ignore-scripts npm typescript tsx http-server eslint bash-language-server markserv
 
 # Install Bun from GitHub releases
 RUN ARCH=$(uname -m) && \
