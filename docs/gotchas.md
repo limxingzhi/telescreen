@@ -36,6 +36,18 @@ Things that cost time once and will cost it again.
 - Scratch sessions (`scratch-*`) are persistent: closing the popup does not kill
   them.
 
+## Opening links over SSH
+
+There is no display in the container, so there is nothing for `xdg-open` to
+launch. Crush opens URLs through `github.com/pkg/browser`, which on Linux looks
+for `xdg-open`, `x-www-browser`, then `www-browser`; without a shim it errors
+`exec: "xdg-open...": executable file not found in $PATH`. The image ships
+`scripts/xdg-open` as all three names. It puts the URL on the host clipboard
+via OSC 52 (the same `tmux load-buffer -w` path `tmux/clipboard.sh` uses) and
+echoes the URL, so pasting into the local browser is the "open" step. No
+standard terminal escape sequence opens a URL programmatically; OSC 8 renders a
+clickable link but still needs a click, and Ghostty has no auto-open sequence.
+
 ## Environment over SSH
 
 - Docker env vars (`-e`, compose `environment:`/`env_file:`) belong to PID 1 and

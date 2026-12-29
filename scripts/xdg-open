@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// xdg-open stand-in for a headless container.
+//
+// Crush opens URLs through github.com/pkg/browser, which on Linux runs
+// `xdg-open <url>` (falling back to x-www-browser and www-browser). Those do
+// not exist here, and even if they did there is no display to hand them. This
+// script is installed as all three names and delivers the URL to the terminal
+// on the far side of the SSH hop: it pushes the URL onto the host clipboard
+// (OSC 52, the same path tmux/clipboard.sh uses) and echoes it back so the
+// link is visible in the session.
+
+const { execFileSync } = require("node:child_process");
+
+const CLIPBOARD_SH = "/etc/tmux/clipboard.sh";
+
+// Strip control characters (including ESC and BEL) so a URL cannot smuggle a
+// second escape sequence into the terminal.
+function sanitize(raw) {
+  return String(raw ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim();
+}
+
+// First non-flag argument: pkg/browser calls `xdg-open <url>`, other callers
+// may pass `--` first.
+function parseArgs(argv) {
+  return sanitize((argv || []).find((a) => a !== "--" && !a.startsWith("-")));
+}
+
+// Copy the URL to every attached client's clipboard. Outside tmux there is no
+// client tty to target, so the caller falls back to printing the URL.
+function deliver(url, { inTmux = () => Boolean(process.env.TMUX), clipboardSh = CLIPBOARD_SH, run = execFileSync } = {}) {
+  if (!url) return false;
+  if (!inTmux()) return false;
+  try {
+    run(clipboardSh, { input: `${url}\n`, stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function main() {
+  const url = parseArgs(process.argv.slice(2));
+  if (!url) {
+    process.stderr.write("xdg-open: no URL given\n");
+    process.exit(2);
+  }
+  if (deliver(url)) {
+    process.stderr.write(`Copied to clipboard: ${url}\n`);
+  } else {
+    process.stderr.write(`${url}\n`);
+  }
+}
+
+module.exports = { CLIPBOARD_SH, sanitize, parseArgs, deliver };
+
+if (require.main === module) {
+  main();
+}

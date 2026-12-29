@@ -143,7 +143,10 @@ RUN git clone --single-branch --depth 1 --branch v1.2.1 https://github.com/tmux-
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY scripts/ms /usr/local/bin/ms
 COPY scripts/nvims /usr/local/bin/nvims
-RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/ms /usr/local/bin/nvims
+COPY scripts/xdg-open /usr/local/bin/xdg-open
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/ms /usr/local/bin/nvims /usr/local/bin/xdg-open \
+    && ln -s xdg-open /usr/local/bin/x-www-browser \
+    && ln -s xdg-open /usr/local/bin/www-browser
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["zsh"]

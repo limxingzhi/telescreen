@@ -37,7 +37,9 @@ Dockerfile
   ├─ nvim/plugin/clipboard.lua → Clipboard provider (refreshed to ~/.config/nvim/plugin/ every start)
   ├─ scripts/
   │    ├─ ms               → /usr/local/bin/ms (markdown preview server)
-  │    └─ nvims            → /usr/local/bin/nvims (fzf picker for saved Neovim sessions in ~/.vim_sessions)
+  │    ├─ nvims            → /usr/local/bin/nvims (fzf picker for saved Neovim sessions in ~/.vim_sessions)
+  │    └─ xdg-open         → /usr/local/bin/xdg-open (sends a URL to the host clipboard
+  │                          over SSH; x-www-browser and www-browser symlink to it)
   ├─ tmux/
   │    ├─ tmux.conf         → /etc/tmux/tmux.conf (mouse, vi copy, yank, popup, renumber)
   │    ├─ popup.sh          → Scratch popup (prefix+s; prefix+e right / q left, narrow)

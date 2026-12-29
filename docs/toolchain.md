@@ -6,9 +6,13 @@ Base is `node:26-bookworm` with: neovim, tmux (+ TPM and tmux-yank), lazygit,
 TypeScript, Bun, starship, Crush, and Tailscale for SSH. Neovim's config
 is fetched from a Gist at first start (fallback: `/etc/nvim/init.lua`).
 
-Two helper CLIs sit in `/usr/local/bin`: `ms` serves a folder of markdown over
+Three helper CLIs sit in `/usr/local/bin`: `ms` serves a folder of markdown over
 HTTP, and `nvims` picks a saved Neovim session from `~/.vim_sessions` (the files
-toychest.nvim manages) with fzf and opens it with `nvim -S`.
+toychest.nvim manages) with fzf and opens it with `nvim -S`. `xdg-open` is the
+image's browser opener: there is no display in the container, so it copies the
+URL to the host clipboard over SSH (see
+[gotchas.md](gotchas.md#opening-links-over-ssh)) instead of launching a browser.
+`x-www-browser` and `www-browser` symlink to it.
 
 Versions of the pinned tools (Neovim, lazygit, Crush, Tailscale,
 starship, Bun) live as `ARG`s in the `Dockerfile`; check for upstream releases
